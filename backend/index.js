@@ -33,6 +33,8 @@ if (process.env.NODE_ENV === "production") {
     });
 }
 
+console.log("MongoDB connection string: ", process.env.MONGODB_CONN);
+
 mongoose.connect(process.env.MONGODB_CONN)
     .then(() => {
         console.log("Database Connection Successful");
