@@ -123,7 +123,7 @@ export const login = async (req, res) => {
 
 export const getUser = async (req, res) => {
   try {
-    const token = req.cookie.access_token;
+    const token = req.cookies.token;
 
     if (!token) {
       return res.status(403).json({
@@ -131,14 +131,36 @@ export const getUser = async (req, res) => {
         message: 'Unauthorized'
       });
     }
-  const user = jwt.verify(token, process.env.JWT_SECRET)
-  res.status(200).json({})  
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(decoded.id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar,
+        provider: user.provider
+      }
+    });
   } catch (error) {
+    console.error('Get user error:', error);
     res.status(500).json({
       success: false,
-      error
-    })
-  }}
+      message: 'Server error',
+      error: error.message
+    });
+  }
+};
 export const logout = async (req, res) => {
   try {
     res.clearCookie('token');
