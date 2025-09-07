@@ -17,5 +17,8 @@
     "url": "https://github.com/akshatx03x/Readme-builder/issues"
   },
   "homepage": "https://github.com/akshatx03x/Readme-builder#readme",
-  "description": ""
+  "description": "",
+  "engines": {
+    "node": "22.x"
+  }
 }
