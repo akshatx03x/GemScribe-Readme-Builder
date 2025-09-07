@@ -13,6 +13,7 @@ const app = express();
 const PORT = process.env.PORT || 3000; 
 const __dirname = path.resolve();
 
+// Middleware
 app.use(express.json());
 app.use(cookieParser());
 
@@ -25,20 +26,41 @@ app.use(cors({
 
 app.use('/api/auth', AuthRoute);
 
+// Production: Serve frontend static files (only if frontend/dist exists; skip in pure API mode)
 if (process.env.NODE_ENV === "production") {
-    app.use(express.static(path.join(__dirname, "../frontend/dist")));
+    const frontendPath = path.join(__dirname, "../frontend/dist");
+    // Check if path exists to avoid errors in serverless
+    const fs = await import('fs');
+    if (fs.existsSync(frontendPath)) {
+        app.use(express.static(frontendPath));
+        app.get("*", (req, res) => {
+            res.sendFile(path.join(frontendPath, "index.html"));
+        });
+    } else {
+        console.log("Frontend dist not found; running as API only");
+    }
+}
 
-    app.get("*", (req, res) => {
-        res.sendFile(path.join(__dirname, "../frontend", "dist", "index.html"));
+// DB Connection (awaited for startup)
+async function connectDB() {
+    try {
+        await mongoose.connect(process.env.MONGODB_CONN);
+        console.log("Database Connection Successful");
+    } catch (err) {
+        console.error("Database Connection lost", err);
+        process.exit(1); // Exit if DB fails (prevents partial startup)
+    }
+}
+
+// Connect DB before exporting/starting
+await connectDB();
+
+// For local dev/Render: Listen if not serverless
+if (process.env.VERCEL === undefined) {  // Skip in Vercel serverless
+    app.listen(PORT, function() {
+        console.log("Server is running on PORT: ", PORT);
     });
 }
 
-mongoose.connect(process.env.MONGODB_CONN)
-    .then(() => {
-        console.log("Database Connection Successful");
-    })
-    .catch(err => console.log("Database Connection lost", err));
-
-app.listen(PORT, function() {
-    console.log("Server is running on PORT: ", PORT);
-});
+// Export for Vercel serverless (or other platforms)
+export default app;
