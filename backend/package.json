@@ -7,7 +7,7 @@
     "dev": "nodemon index.js",
     "start": "node index.js",
     "build-frontend": "cd ../frontend && npm run build",
-    "start-prod": "npm run build-frontend && NODE_ENV=production node index.js"
+    "start-prod": "npm run build-frontend && cross-env NODE_ENV=production node index.js"
   },
   "keywords": [],
   "author": "",
@@ -26,5 +26,8 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.18.0",
     "nodemon": "^3.1.10"
+  },
+  "devDependencies": {
+    "cross-env": "^10.0.0"
   }
 }
