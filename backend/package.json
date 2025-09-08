@@ -6,8 +6,7 @@
   "scripts": {
     "dev": "nodemon index.js",
     "start": "node index.js",
-    "build-frontend": "cd ../frontend && npm run build",
-    "start-prod": "npm run build-frontend && cross-env NODE_ENV=production node index.js"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
   "author": "",
