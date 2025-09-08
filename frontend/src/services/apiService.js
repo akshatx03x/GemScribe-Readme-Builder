@@ -1,15 +1,13 @@
 import axios from 'axios';
-
-// Create axios instance with base configuration
+ 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'https://readme-builder-nu.vercel.app/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Request interceptor for adding auth token
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
