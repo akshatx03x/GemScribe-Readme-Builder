@@ -1,19 +1,19 @@
 {
   "version": 2,
   "functions": {
-    "index.js": {
+    "backend/index.js": {
       "maxDuration": 30,
-      "runtime": "nodejs20.x"
+      "runtime": "@vercel/node@20.2.0"
     }
   },
   "routes": [
     {
       "src": "/api/(.*)",
-      "dest": "index.js"
+      "dest": "backend/index.js"
     },
     {
       "src": "/(.*)",
-      "dest": "index.js"
+      "dest": "backend/index.js"
     }
   ]
 }
