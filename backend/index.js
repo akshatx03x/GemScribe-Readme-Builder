@@ -2,16 +2,20 @@ import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
-import AuthRoute from "./routes/Auth.route.js";
+import AuthRoute from "./routes/Auth.route.js"; // existing route
+import AdditionalRoute from "./routes/Additional.route.js"; // example additional router
 import cookieParser from "cookie-parser";
 import path from "path";
+import { fileURLToPath } from "url";  // Needed to replicate __dirname
 
 dotenv.config();
 
 const app = express();
+const PORT = process.env.PORT || 3000;
 
-const PORT = process.env.PORT || 3000; 
-const __dirname = path.resolve();
+// Emulating __dirname in ES modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Middleware
 app.use(express.json());
@@ -24,12 +28,13 @@ app.use(cors({
     credentials: true,
 }));
 
+// Routes
 app.use('/api/auth', AuthRoute);
+app.use('/api/additional', AdditionalRoute); // using another router if you want
 
-// Production: Serve frontend static files (only if frontend/dist exists; skip in pure API mode)
+// Production: Serve frontend static files
 if (process.env.NODE_ENV === "production") {
     const frontendPath = path.join(__dirname, "../frontend/dist");
-    // Check if path exists to avoid errors in serverless
     const fs = await import('fs');
     if (fs.existsSync(frontendPath)) {
         app.use(express.static(frontendPath));
@@ -41,26 +46,25 @@ if (process.env.NODE_ENV === "production") {
     }
 }
 
-// DB Connection (awaited for startup)
+// DB Connection
 async function connectDB() {
     try {
         await mongoose.connect(process.env.MONGODB_CONN);
         console.log("Database Connection Successful");
     } catch (err) {
         console.error("Database Connection lost", err);
-        process.exit(1); // Exit if DB fails (prevents partial startup)
+        process.exit(1);
     }
 }
 
-// Connect DB before exporting/starting
 await connectDB();
 
-// For local dev/Render: Listen if not serverless
-if (process.env.VERCEL === undefined) {  // Skip in Vercel serverless
-    app.listen(PORT, function() {
-        console.log("Server is running on PORT: ", PORT);
+// Local dev: Start server if not running serverless
+if (process.env.VERCEL === undefined) {
+    app.listen(PORT, () => {
+        console.log("Server is running on PORT:", PORT);
     });
 }
 
-// Export for Vercel serverless (or other platforms)
+// Export for serverless
 export default app;
