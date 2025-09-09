@@ -2,25 +2,23 @@ import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
-import AuthRoute from "./routes/Auth.route.js"; // existing route
-import AdditionalRoute from "./routes/Additional.route.js"; // example additional router
+import AuthRoute from "./routes/Auth.route.js";
 import cookieParser from "cookie-parser";
 import path from "path";
-import { fileURLToPath } from "url";  // Needed to replicate __dirname
+import { fileURLToPath } from "url";
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Emulating __dirname in ES modules
+// Fix __dirname for ES Modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Middleware
 app.use(express.json());
 app.use(cookieParser());
-
 app.use(cors({
     origin: process.env.FRONTEND_URL || "http://localhost:5173",
     methods: ["GET", "POST", "PUT", "DELETE"],
@@ -29,13 +27,12 @@ app.use(cors({
 }));
 
 // Routes
-app.use('/api/auth', AuthRoute);
-app.use('/api/additional', AdditionalRoute); // using another router if you want
+app.use("/api/auth", AuthRoute);
 
 // Production: Serve frontend static files
 if (process.env.NODE_ENV === "production") {
     const frontendPath = path.join(__dirname, "../frontend/dist");
-    const fs = await import('fs');
+    const fs = await import("fs");
     if (fs.existsSync(frontendPath)) {
         app.use(express.static(frontendPath));
         app.get("*", (req, res) => {
@@ -59,12 +56,11 @@ async function connectDB() {
 
 await connectDB();
 
-// Local dev: Start server if not running serverless
-if (process.env.VERCEL === undefined) {
+// Start server locally (skip in Vercel)
+if (!process.env.VERCEL) {
     app.listen(PORT, () => {
-        console.log("Server is running on PORT:", PORT);
+        console.log(`Server is running on PORT: ${PORT}`);
     });
 }
 
-// Export for serverless
 export default app;
