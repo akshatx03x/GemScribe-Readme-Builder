@@ -33,6 +33,17 @@ app.use("/api/auth", AuthRoute);
 if (process.env.NODE_ENV === "production") {
     const frontendPath = path.join(__dirname, "../frontend/dist");
     const fs = await import("fs");
+
+    if (fs.existsSync(frontendPath)) {
+        app.use(express.static(frontendPath));
+
+        // SPA fallback: serve index.html for any unknown routes
+        app.get("*", (req, res) => {
+            res.sendFile(path.join(frontendPath, "index.html"));
+        });
+    } else {
+        console.error("Frontend build directory not found:", frontendPath);
+    }
 }
 
 // DB Connection
