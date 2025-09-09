@@ -33,14 +33,6 @@ app.use("/api/auth", AuthRoute);
 if (process.env.NODE_ENV === "production") {
     const frontendPath = path.join(__dirname, "../frontend/dist");
     const fs = await import("fs");
-    if (fs.existsSync(frontendPath)) {
-        app.use(express.static(frontendPath));
-        app.get("*", (req, res) => {
-            res.sendFile(path.join(frontendPath, "index.html"));
-        });
-    } else {
-        console.log("Frontend dist not found; running as API only");
-    }
 }
 
 // DB Connection
